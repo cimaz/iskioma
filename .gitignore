@@ -1,0 +1,12 @@
+# Μυστικά και τοπικές ρυθμίσεις
+.env
+
+# Η βάση SQLite (όταν τρέχει χωρίς Docker, ζει στο iskioma/data/)
+iskioma/data/*
+!iskioma/data/.htaccess
+*.sqlite
+*.sqlite-*
+
+# Συστήματος
+.DS_Store
+Thumbs.db

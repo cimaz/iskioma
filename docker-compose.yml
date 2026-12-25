@@ -1,0 +1,30 @@
+# Ίσκιωμα — τοπικός server.
+#   Εκκίνηση:   cp .env.example .env   (και βάλτε δικά σας στοιχεία διαχειριστή)
+#               docker compose up -d --build
+#   Άνοιγμα:    http://localhost:8080
+#   Διαχείριση: http://localhost:8080/admin/      (παρτίδες, χάρτες)
+#   Διακοπή:    docker compose down          (η βάση μένει στο volume iskioma-data)
+#   Νέα αρχεία: docker compose restart      (διορθώνει τα δικαιώματα ανάγνωσης)
+#   Από κινητό: http://<IP του υπολογιστή>:8080 στο ίδιο Wi-Fi.
+#               Η κάμερα του Καθρέφτη και το μικρόφωνο θέλουν HTTPS.
+services:
+  iskioma:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - ./iskioma:/var/www/html          # ο κώδικας· οι αλλαγές φαίνονται αμέσως, χωρίς rebuild
+      - iskioma-data:/var/lib/iskioma    # η βάση SQLite
+    environment:
+      TZ: Europe/Athens
+      # Ο πρώτος διαχειριστής φτιάχνεται από αυτά, μόνο αν δεν υπάρχει κανένας ακόμα.
+      # Τα στοιχεία μπαίνουν στο αρχείο .env (δείτε το .env.example), που δεν ανεβαίνει στο git.
+      # Κωδικός τουλάχιστον 10 χαρακτήρες. Μετά την πρώτη σύνδεση αλλάζει από τη διαχείριση.
+      ISKIOMA_ADMIN_USER: ${ISKIOMA_ADMIN_USER:-}
+      ISKIOMA_ADMIN_PASSWORD: ${ISKIOMA_ADMIN_PASSWORD:-}
+    # Σε κάθε εκκίνηση: όλα τα αρχεία του κώδικα γίνονται αναγνώσιμα από τον Apache, μετά ξεκινά ο server.
+    command: sh -c "chmod -R go+rX /var/www/html; exec apache2-foreground"
+    restart: unless-stopped
+
+volumes:
+  iskioma-data:
