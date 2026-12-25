@@ -1332,7 +1332,7 @@ function isk_hunt_start(array $game): array {
             : 'Όλοι είναι στην Είσοδο. Το φάντασμα κυνηγά όποιον βγει πρώτος.';
     }
     $card = ['n' => $prev + 1, 'start' => $start, 'area' => $m['areas'][$game['room']]['name'] ?? '', 'speed' => $speed, 'rounds' => $rounds,
-             'target' => $target, 'at' => microtime(true), 'turn' => (int)$game['ghost_turn']];
+             'walls' => in_array($game['ghost'], ISK_WALLWALK, true), 'target' => $target, 'at' => microtime(true), 'turn' => (int)$game['ghost_turn']];
     isk_db()->prepare('UPDATE games SET hunts = hunts + 1, hunt_card = ? WHERE code = ?')->execute([json_encode($card, JSON_UNESCAPED_UNICODE), $game['code']]);
     isk_glog($game['code'], 'hunt', $start ? 'Κυνήγι · το φάντασμα εμφανίζεται στο ' . $start : 'Κυνήγι · το φάντασμα επιτίθεται',
              $start ? $card['area'] : 'Το φάντασμα κυνηγά.');
